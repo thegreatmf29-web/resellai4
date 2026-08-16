@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: resellai
+    runtime: node
+    plan: free
+    buildCommand: "npm install"
+    startCommand: "npm start"
+    healthCheckPath: /api/health
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: DAILY_SCAN_CEILING
+        value: "300"

@@ -1,0 +1,1838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Resell.AI">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="Photograph anything. Know what it's worth. List it everywhere.">
+<title>Resell.AI</title>
+<link rel="manifest" href="data:application/json,%7B%22name%22%3A%22Resell.AI%22%2C%22short_name%22%3A%22Resell.AI%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23000000%22%2C%22theme_color%22%3A%22%23000000%22%7D">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='8' y1='8' x2='88' y2='88'%3E%3Cstop offset='0' stop-color='%2300E5FF'/%3E%3Cstop offset='.36' stop-color='%234D7CFF'/%3E%3Cstop offset='.68' stop-color='%23A855F7'/%3E%3Cstop offset='1' stop-color='%23FF3D8B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='96' height='96' rx='22' fill='url(%23b)'/%3E%3Cpath d='M31 27 H65 L79 43 L48 76 L17 43 Z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='8' y1='8' x2='88' y2='88'%3E%3Cstop offset='0' stop-color='%2300E5FF'/%3E%3Cstop offset='.36' stop-color='%234D7CFF'/%3E%3Cstop offset='.68' stop-color='%23A855F7'/%3E%3Cstop offset='1' stop-color='%23FF3D8B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='96' height='96' rx='22' fill='url(%23b)'/%3E%3Cpath d='M31 27 H65 L79 43 L48 76 L17 43 Z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+/* ══════════════════════════════════════════════════════════
+   DESIGN TOKENS
+   ══════════════════════════════════════════════════════════ */
+:root{
+  --bg:#000; --bg-2:#0A0A0C;
+  --card:rgba(255,255,255,.052);
+  --card-2:rgba(255,255,255,.078);
+  --card-3:rgba(255,255,255,.11);
+  --line:rgba(255,255,255,.095);
+  --line-2:rgba(255,255,255,.16);
+  --txt:#fff; --mut:#8E8E93; --dim:#5A5A5F;
+  --green:#30D158; --yellow:#FFD60A; --orange:#FF9F0A; --red:#FF453A;
+  --accent:#0A84FF; --purple:#BF5AF2; --pink:#FF375F; --cyan:#64D2FF;
+  --grad:linear-gradient(135deg,#00E5FF,#4D7CFF 36%,#A855F7 68%,#FF3D8B);
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bot:env(safe-area-inset-bottom,0px);
+  --tab-h:64px;
+  --ease:cubic-bezier(.32,.72,0,1);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overscroll-behavior:none}
+body{
+  background:var(--bg);color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",Inter,Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;letter-spacing:-.021em;overflow:hidden;
+}
+button,input,textarea,select{font-family:inherit;letter-spacing:inherit;color:inherit}
+button{background:none;border:none;cursor:pointer}
+#app{position:relative;width:100%;height:100dvh;overflow:hidden}
+
+/* ── ambient ── */
+.glow{position:fixed;border-radius:50%;filter:blur(100px);pointer-events:none;z-index:0;opacity:.42}
+.glow.a{width:360px;height:360px;background:#1D3F8F;top:-150px;left:-120px;animation:drift 16s ease-in-out infinite}
+.glow.b{width:320px;height:320px;background:#5B2D8F;bottom:-140px;right:-110px;animation:drift 21s ease-in-out infinite reverse}
+@keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(34px,28px)}}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.03;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ══════════════════════════════════════════════════════════
+   SCREEN SYSTEM
+   ══════════════════════════════════════════════════════════ */
+.screen{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  padding:calc(var(--safe-top) + 14px) 20px calc(var(--safe-bot) + 18px);
+  opacity:0;transform:translateX(24px);pointer-events:none;
+  transition:opacity .34s var(--ease),transform .34s var(--ease);
+  overflow:hidden;z-index:1;
+}
+.screen.active{opacity:1;transform:none;pointer-events:auto;z-index:3}
+.screen.back-out{transform:translateX(-24px)}
+.screen.scrolls{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.screen::-webkit-scrollbar,.hscroll::-webkit-scrollbar{width:0;height:0}
+.screen.has-tabs{padding-bottom:calc(var(--safe-bot) + var(--tab-h) + 14px)}
+/* stop flex from squashing content on scrolling screens; anything that should
+   stretch sets flex:1 explicitly and overrides this */
+.screen>*{flex-shrink:0}
+
+/* ══════════════════════════════════════════════════════════
+   TYPE
+   ══════════════════════════════════════════════════════════ */
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--dim)}
+h1.big{font-size:clamp(30px,8.4vw,38px);font-weight:800;letter-spacing:-.045em;line-height:1.04}
+h2.sec{font-size:19px;font-weight:750;letter-spacing:-.035em;margin:26px 0 12px}
+h2.sec:first-child{margin-top:0}
+.sub{font-size:14.5px;color:var(--mut);line-height:1.5}
+.gradtxt{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+
+/* ══════════════════════════════════════════════════════════
+   BUTTONS
+   ══════════════════════════════════════════════════════════ */
+.btn{
+  width:100%;padding:16px;border-radius:16px;font-size:16.5px;font-weight:650;
+  letter-spacing:-.02em;transition:transform .13s ease,opacity .13s ease;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn:active{transform:scale(.968)}
+.btn:disabled{opacity:.4;pointer-events:none}
+.btn-primary{background:#fff;color:#000}
+.btn-grad{background:var(--grad);color:#fff;box-shadow:0 8px 30px rgba(77,124,255,.3)}
+.btn-ghost{background:var(--card-2);color:#fff;border:1px solid var(--line)}
+.btn-sm{padding:12px 18px;font-size:14.5px;width:auto;border-radius:13px}
+.btn-row{display:flex;gap:10px}
+.btn-row .btn{flex:1}
+
+/* ══════════════════════════════════════════════════════════
+   NAV BAR
+   ══════════════════════════════════════════════════════════ */
+.navbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;flex-shrink:0}
+.navbar .title{font-size:17px;font-weight:700;letter-spacing:-.03em}
+.icon-btn{width:38px;height:38px;border-radius:50%;background:var(--card-2);border:1px solid var(--line);
+  display:grid;place-items:center;font-size:19px;flex-shrink:0;transition:transform .13s}
+.icon-btn:active{transform:scale(.9)}
+.spacer38{width:38px;flex-shrink:0}
+
+/* ══════════════════════════════════════════════════════════
+   TAB BAR
+   ══════════════════════════════════════════════════════════ */
+.tabbar{
+  position:absolute;left:0;right:0;bottom:0;z-index:20;
+  height:calc(var(--tab-h) + var(--safe-bot));padding-bottom:var(--safe-bot);
+  display:none;align-items:center;justify-content:space-around;
+  background:rgba(10,10,12,.82);backdrop-filter:blur(26px) saturate(180%);
+  -webkit-backdrop-filter:blur(26px) saturate(180%);
+  border-top:1px solid var(--line);
+}
+.tabbar.show{display:flex}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;color:var(--dim);transition:color .2s}
+.tab.on{color:#fff}
+.tab .ti{font-size:21px;line-height:1;filter:grayscale(1) opacity(.75);transition:filter .2s}
+.tab.on .ti{filter:none}
+.tab .tl{font-size:10px;font-weight:650;letter-spacing:-.01em}
+.tab-scan{position:relative;top:-2px}
+.tab-scan .ti{width:44px;height:44px;border-radius:14px;background:var(--grad);display:grid;place-items:center;
+  font-size:21px;filter:none;box-shadow:0 6px 20px rgba(77,124,255,.4)}
+
+/* ══════════════════════════════════════════════════════════
+   CARDS
+   ══════════════════════════════════════════════════════════ */
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.card.tight{padding:14px}
+.row{display:flex;align-items:center;gap:12px}
+.row-between{display:flex;align-items:center;justify-content:space-between;gap:12px}
+
+/* stat grid */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px 16px}
+.stat .sv{font-size:26px;font-weight:800;letter-spacing:-.045em;line-height:1.1}
+.stat .sl{font-size:11.5px;color:var(--mut);margin-top:3px;font-weight:550}
+
+/* ══════════════════════════════════════════════════════════
+   ONBOARDING
+   ══════════════════════════════════════════════════════════ */
+#s-onboard{justify-content:space-between;padding-top:calc(var(--safe-top) + 30px)}
+.ob-track{flex:1;display:flex;align-items:center;justify-content:center;position:relative}
+.ob-slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;gap:14px;opacity:0;transform:translateY(14px);pointer-events:none;
+  transition:opacity .42s var(--ease),transform .42s var(--ease)}
+.ob-slide.on{opacity:1;transform:none;pointer-events:auto}
+.ob-art{width:150px;height:150px;border-radius:36px;display:grid;place-items:center;font-size:66px;
+  background:var(--card-2);border:1px solid var(--line);margin-bottom:6px}
+.ob-slide h2{font-size:29px;font-weight:800;letter-spacing:-.045em;line-height:1.12}
+.ob-slide p{font-size:15.5px;color:var(--mut);line-height:1.55;max-width:300px}
+.dots{display:flex;gap:7px;justify-content:center;margin-bottom:20px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--line-2);transition:all .3s var(--ease)}
+.dot.on{width:22px;border-radius:4px;background:#fff}
+
+/* logo mark */
+.logo{width:76px;height:76px;border-radius:20px;background:var(--grad);display:grid;place-items:center;
+  box-shadow:0 12px 40px rgba(77,124,255,.34)}
+.logo svg{width:42px;height:42px}
+.logo.sm{width:38px;height:38px;border-radius:11px;box-shadow:none}
+.logo.sm svg{width:21px;height:21px}
+
+/* ══════════════════════════════════════════════════════════
+   HOME
+   ══════════════════════════════════════════════════════════ */
+.hero-cta{
+  position:relative;overflow:hidden;border-radius:24px;padding:24px 20px;
+  background:linear-gradient(150deg,rgba(77,124,255,.22),rgba(168,85,247,.16) 55%,rgba(255,61,139,.12));
+  border:1px solid rgba(140,150,255,.24);
+}
+.hero-cta h3{font-size:23px;font-weight:800;letter-spacing:-.04em;margin-bottom:5px}
+.hero-cta p{font-size:14px;color:rgba(255,255,255,.68);margin-bottom:16px;line-height:1.45}
+.hscroll{display:flex;gap:11px;overflow-x:auto;padding:2px 20px 2px 0;margin:0 -20px 0 0;scrollbar-width:none}
+.chip{flex-shrink:0;padding:9px 15px;border-radius:12px;background:var(--card-2);border:1px solid var(--line);
+  font-size:13.5px;font-weight:600;white-space:nowrap}
+
+/* item list row */
+.item-row{display:flex;align-items:center;gap:13px;padding:12px;border-radius:17px;background:var(--card);
+  border:1px solid var(--line);margin-bottom:9px;transition:transform .13s}
+.item-row:active{transform:scale(.985)}
+.item-row img,.item-thumb{width:56px;height:56px;border-radius:13px;object-fit:cover;background:var(--card-3);flex-shrink:0}
+.item-thumb{display:grid;place-items:center;font-size:24px}
+.item-meta{flex:1;min-width:0}
+.item-meta .n{font-size:15px;font-weight:650;letter-spacing:-.025em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item-meta .b{font-size:12.5px;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item-right{text-align:right;flex-shrink:0}
+.item-right .p{font-size:16px;font-weight:750;letter-spacing:-.03em}
+.item-right .s{font-size:11px;color:var(--dim);margin-top:2px}
+
+.empty{text-align:center;padding:40px 20px;color:var(--dim)}
+.empty .e{font-size:44px;margin-bottom:12px;opacity:.55}
+.empty .t{font-size:15.5px;font-weight:600;color:var(--mut);margin-bottom:4px}
+.empty .s{font-size:13.5px;line-height:1.5}
+
+/* ══════════════════════════════════════════════════════════
+   SCAN / PHOTOS
+   ══════════════════════════════════════════════════════════ */
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px}
+.photo-cell{position:relative;aspect-ratio:1;border-radius:15px;overflow:hidden;background:var(--card);
+  border:1px solid var(--line)}
+.photo-cell img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-cell .del{position:absolute;top:5px;right:5px;width:23px;height:23px;border-radius:50%;
+  background:rgba(0,0,0,.66);backdrop-filter:blur(8px);display:grid;place-items:center;font-size:13px;color:#fff}
+.photo-cell.add{border-style:dashed;border-color:var(--line-2);display:grid;place-items:center;
+  font-size:26px;color:var(--dim);gap:2px;flex-direction:column}
+.photo-cell.add .lbl{font-size:10px;font-weight:600;letter-spacing:-.01em}
+.photo-cell.primary::after{content:'MAIN';position:absolute;bottom:5px;left:5px;font-size:8.5px;font-weight:800;
+  letter-spacing:.09em;padding:3px 6px;border-radius:5px;background:rgba(0,0,0,.68);backdrop-filter:blur(8px)}
+
+.notes-in{width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;
+  font-size:15px;color:#fff;resize:none;min-height:78px;line-height:1.45}
+.notes-in::placeholder{color:var(--dim)}
+.notes-in:focus{outline:none;border-color:var(--line-2)}
+
+.tip-card{display:flex;gap:11px;padding:13px 14px;border-radius:15px;background:rgba(10,132,255,.1);
+  border:1px solid rgba(10,132,255,.22);font-size:13px;line-height:1.5;color:rgba(255,255,255,.8)}
+.tip-card .ic{font-size:16px;flex-shrink:0}
+
+/* ══════════════════════════════════════════════════════════
+   ANALYZING
+   ══════════════════════════════════════════════════════════ */
+#s-analyzing{align-items:center;justify-content:center;gap:0}
+.scan-frame{position:relative;width:min(74vw,290px);aspect-ratio:1;border-radius:28px;overflow:hidden;
+  background:var(--card);border:1px solid var(--line-2)}
+.scan-frame img{width:100%;height:100%;object-fit:cover;display:block}
+.mesh{position:absolute;inset:0;opacity:.3;
+  background-image:linear-gradient(rgba(0,229,255,.5) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,.5) 1px,transparent 1px);
+  background-size:30px 30px;mask-image:radial-gradient(circle,#000 30%,transparent 72%);
+  -webkit-mask-image:radial-gradient(circle,#000 30%,transparent 72%)}
+.scanline{position:absolute;left:0;right:0;height:2.5px;
+  background:linear-gradient(90deg,transparent,#00E5FF,#4D7CFF,transparent);
+  box-shadow:0 0 22px 5px rgba(0,229,255,.5);animation:sweep 2.1s ease-in-out infinite}
+@keyframes sweep{0%,100%{top:5%}50%{top:95%}}
+.bracket{position:absolute;width:30px;height:30px;border:2.5px solid #fff;opacity:.85}
+.bracket.tl{top:14px;left:14px;border-right:0;border-bottom:0;border-radius:9px 0 0 0}
+.bracket.tr{top:14px;right:14px;border-left:0;border-bottom:0;border-radius:0 9px 0 0}
+.bracket.bl{bottom:14px;left:14px;border-right:0;border-top:0;border-radius:0 0 0 9px}
+.bracket.br{bottom:14px;right:14px;border-left:0;border-top:0;border-radius:0 0 9px 0}
+.node{position:absolute;width:6px;height:6px;border-radius:50%;background:#00E5FF;
+  box-shadow:0 0 12px 3px rgba(0,229,255,.65);animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
+.scan-pct{font-size:52px;font-weight:800;letter-spacing:-.05em;margin-top:32px;font-variant-numeric:tabular-nums}
+.scan-msg{font-size:14.5px;color:var(--mut);margin-top:6px;transition:opacity .3s;min-height:20px;text-align:center}
+.scan-track{width:min(74vw,290px);height:4px;border-radius:2px;background:var(--card-3);margin-top:22px;overflow:hidden}
+.scan-fill{height:100%;border-radius:2px;background:var(--grad);width:0;transition:width .3s ease}
+
+/* ══════════════════════════════════════════════════════════
+   RESULTS
+   ══════════════════════════════════════════════════════════ */
+.rise{opacity:0;animation:rise .55s var(--ease) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.rise{transform:translateY(14px)}
+
+.hero-res{display:flex;flex-direction:column;align-items:center;gap:11px;padding:8px 0 4px}
+.ring-wrap{position:relative;width:180px;height:180px}
+.ring-wrap svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:rgba(255,255,255,.07);stroke-width:9}
+.ring-fg{fill:none;stroke:#30D158;stroke-width:9;stroke-linecap:round;
+  stroke-dasharray:534.07;stroke-dashoffset:534.07;transition:stroke-dashoffset 1.5s var(--ease),stroke .5s}
+.ring-photo{position:absolute;inset:20px;border-radius:50%;object-fit:cover;width:calc(100% - 40px);height:calc(100% - 40px)}
+.ring-badge{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);padding:5px 13px;border-radius:11px;
+  background:rgba(20,20,22,.94);backdrop-filter:blur(12px);border:1px solid var(--line-2);
+  font-size:11.5px;font-weight:750;letter-spacing:-.01em;white-space:nowrap}
+.overall-num{font-size:56px;font-weight:800;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+.overall-den{font-size:22px;font-weight:650;color:var(--dim)}
+.overall-lbl{font-size:13px;color:var(--mut);margin-top:-6px}
+
+.ident{text-align:center;padding:4px 0 2px}
+.ident h2{font-size:22px;font-weight:750;letter-spacing:-.04em;line-height:1.22}
+.ident p{font-size:14px;color:var(--mut);margin-top:4px}
+.conf-pill{display:inline-flex;align-items:center;gap:5px;margin-top:9px;padding:5px 11px;border-radius:9px;
+  background:var(--card-2);border:1px solid var(--line);font-size:11.5px;font-weight:600;color:var(--mut)}
+
+.price-card{position:relative;overflow:hidden;text-align:center;padding:22px 18px;border-radius:22px;
+  background:var(--card);border:1px solid var(--line);margin-top:16px}
+.price-card::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,var(--glow,rgba(48,209,88,.16)),transparent 68%)}
+.price-card>*{position:relative}
+.price-val{font-size:46px;font-weight:800;letter-spacing:-.055em;margin:5px 0;font-variant-numeric:tabular-nums}
+.price-range{font-size:13px;color:var(--mut)}
+
+/* price strategy selector */
+.strat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.strat-opt{padding:12px 8px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);
+  text-align:center;transition:all .18s var(--ease)}
+.strat-opt.on{border-color:#fff;background:var(--card-3)}
+.strat-opt .sp{font-size:18px;font-weight:800;letter-spacing:-.04em}
+.strat-opt .sn{font-size:10.5px;color:var(--mut);margin-top:2px;font-weight:600}
+.strat-opt .sd{font-size:9.5px;color:var(--dim);margin-top:1px}
+
+/* metrics */
+.metric{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:14px 15px;margin-bottom:9px}
+.m-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}
+.m-name{font-size:14.5px;font-weight:650;letter-spacing:-.025em}
+.m-val{font-size:17px;font-weight:800;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.m-track{height:5px;border-radius:3px;background:rgba(255,255,255,.075);overflow:hidden}
+.m-fill{height:100%;border-radius:3px;width:0;transition:width 1.1s var(--ease)}
+.m-note{font-size:12px;color:var(--mut);margin-top:8px;line-height:1.42}
+.metric.green .m-val{color:var(--green)} .metric.green .m-fill{background:var(--green)}
+.metric.yellow .m-val{color:var(--yellow)} .metric.yellow .m-fill{background:var(--yellow)}
+.metric.red .m-val{color:var(--red)} .metric.red .m-fill{background:var(--red)}
+
+.verdict{padding:18px;border-radius:19px;background:var(--card);border:1px solid var(--line);text-align:center;margin-top:6px}
+.v-emoji{font-size:34px;display:block;margin-bottom:7px}
+.v-title{font-size:18px;font-weight:750;letter-spacing:-.035em;margin-bottom:5px}
+.v-sub{font-size:13.5px;color:var(--mut);line-height:1.5}
+
+/* condition report */
+.defect{display:flex;gap:12px;padding:13px 14px;border-radius:15px;background:var(--card);
+  border:1px solid var(--line);margin-bottom:8px;align-items:flex-start}
+.defect .sev{width:9px;height:9px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.defect .sev.minor{background:var(--yellow)}
+.defect .sev.moderate{background:var(--orange)}
+.defect .sev.major{background:var(--red)}
+.defect .dt{font-size:14.5px;font-weight:650;letter-spacing:-.025em}
+.defect .dw{font-size:12.5px;color:var(--mut);margin-top:2px}
+.defect .di{font-size:14px;font-weight:750;color:var(--red);margin-left:auto;flex-shrink:0;white-space:nowrap}
+
+.grade-badge{display:inline-block;padding:7px 15px;border-radius:12px;font-size:14px;font-weight:750;
+  letter-spacing:-.02em;background:var(--card-3);border:1px solid var(--line-2)}
+
+/* ══════════════════════════════════════════════════════════
+   PLATFORMS
+   ══════════════════════════════════════════════════════════ */
+.plat{display:flex;align-items:center;gap:13px;padding:15px;border-radius:18px;background:var(--card);
+  border:1.5px solid var(--line);margin-bottom:10px;transition:all .18s var(--ease);position:relative}
+.plat.on{border-color:#fff;background:var(--card-2)}
+.plat .pic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:21px;
+  font-weight:800;flex-shrink:0;color:#fff}
+.plat .pinfo{flex:1;min-width:0}
+.plat .pn{font-size:15.5px;font-weight:700;letter-spacing:-.03em;display:flex;align-items:center;gap:7px}
+.plat .pd{font-size:12.5px;color:var(--mut);margin-top:3px;line-height:1.4}
+.plat .pnet{text-align:right;flex-shrink:0}
+.plat .pnet .v{font-size:17px;font-weight:800;letter-spacing:-.035em}
+.plat .pnet .l{font-size:10px;color:var(--dim);margin-top:1px}
+.plat .check{position:absolute;top:11px;right:11px;width:21px;height:21px;border-radius:50%;
+  border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:11px;color:transparent;transition:all .18s}
+.plat.on .check{background:#fff;border-color:#fff;color:#000}
+
+.badge{font-size:9.5px;font-weight:800;letter-spacing:.06em;padding:3px 7px;border-radius:6px;text-transform:uppercase}
+.badge.auto{background:rgba(48,209,88,.17);color:var(--green)}
+.badge.manual{background:rgba(255,159,10,.17);color:var(--orange)}
+.badge.locked{background:rgba(255,255,255,.09);color:var(--mut)}
+.badge.best{background:var(--grad);color:#fff}
+
+/* ══════════════════════════════════════════════════════════
+   LISTING EDITOR
+   ══════════════════════════════════════════════════════════ */
+.field{margin-bottom:15px}
+.field label{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;font-weight:650;
+  color:var(--mut);margin-bottom:7px;letter-spacing:-.01em}
+.field label .cnt{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
+.field label .cnt.over{color:var(--red)}
+.inp{width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;
+  font-size:15px;color:#fff;line-height:1.45}
+.inp:focus{outline:none;border-color:var(--line-2);background:var(--card-2)}
+textarea.inp{resize:vertical;min-height:150px}
+.price-inp{display:flex;align-items:center;gap:2px;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:13px 14px}
+.price-inp span{font-size:22px;font-weight:750;color:var(--mut)}
+.price-inp input{flex:1;background:none;border:none;outline:none;font-size:22px;font-weight:750;
+  letter-spacing:-.04em;color:#fff;min-width:0}
+.tagbox{display:flex;flex-wrap:wrap;gap:7px}
+.tag{padding:7px 12px;border-radius:10px;background:var(--card-2);border:1px solid var(--line);font-size:13px;
+  font-weight:550;display:flex;align-items:center;gap:6px}
+.tag .x{color:var(--dim);font-size:14px}
+
+.seg{display:flex;gap:6px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:16px}
+.seg button{flex:1;padding:9px 6px;border-radius:10px;font-size:13px;font-weight:650;color:var(--mut);transition:all .18s var(--ease)}
+.seg button.on{background:var(--card-3);color:#fff}
+
+/* ══════════════════════════════════════════════════════════
+   PUBLISHING
+   ══════════════════════════════════════════════════════════ */
+.pub-step{display:flex;align-items:center;gap:13px;padding:15px;border-radius:17px;background:var(--card);
+  border:1px solid var(--line);margin-bottom:10px}
+.pub-step .st{width:26px;height:26px;border-radius:50%;border:2px solid var(--line-2);flex-shrink:0;
+  display:grid;place-items:center;font-size:13px;transition:all .3s}
+.pub-step.doing .st{border-color:var(--accent);border-top-color:transparent;animation:spin .8s linear infinite}
+.pub-step.done .st{background:var(--green);border-color:var(--green);color:#000}
+.pub-step.fail .st{background:var(--red);border-color:var(--red);color:#fff}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pub-step .pt{font-size:14.5px;font-weight:600}
+.pub-step .pm{font-size:12px;color:var(--mut);margin-top:2px;line-height:1.4}
+
+.success-mark{width:88px;height:88px;border-radius:50%;background:var(--green);display:grid;place-items:center;
+  font-size:44px;color:#000;margin:0 auto 20px;animation:pop .5s var(--ease)}
+@keyframes pop{0%{transform:scale(0);opacity:0}60%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+
+/* ══════════════════════════════════════════════════════════
+   SHEETS / TOAST / ERROR
+   ══════════════════════════════════════════════════════════ */
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);z-index:40;
+  opacity:0;pointer-events:none;transition:opacity .3s}
+.sheet-bg.show{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:#141416;border-radius:26px 26px 0 0;
+  border-top:1px solid var(--line-2);padding:12px 20px calc(var(--safe-bot) + 22px);
+  transform:translateY(100%);transition:transform .38s var(--ease);max-height:86dvh;overflow-y:auto;scrollbar-width:none}
+.sheet.show{transform:none}
+.sheet .grab{width:36px;height:4px;border-radius:2px;background:var(--line-2);margin:0 auto 18px}
+.sheet h3{font-size:19px;font-weight:750;letter-spacing:-.035em;margin-bottom:8px}
+.sheet p{font-size:14px;color:var(--mut);line-height:1.55;margin-bottom:16px}
+
+.toast{position:fixed;left:50%;bottom:calc(var(--safe-bot) + var(--tab-h) + 20px);transform:translate(-50%,20px);
+  z-index:50;background:rgba(30,30,34,.96);backdrop-filter:blur(20px);border:1px solid var(--line-2);
+  border-radius:14px;padding:12px 20px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;
+  transition:all .3s var(--ease);white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.err{background:rgba(255,69,58,.11);border:1px solid rgba(255,69,58,.28);border-radius:14px;padding:13px 15px;
+  font-size:13.5px;color:#FF8A80;line-height:1.5;margin-bottom:14px;display:none}
+.err.show{display:block}
+
+.divider{height:1px;background:var(--line);margin:20px 0}
+.list-link{display:flex;align-items:center;justify-content:space-between;padding:15px 0;border-bottom:1px solid var(--line);font-size:15px}
+.list-link:last-child{border-bottom:none}
+.list-link .lv{color:var(--mut);font-size:14px;display:flex;align-items:center;gap:7px}
+input[type=file]{display:none}
+.skel{background:linear-gradient(90deg,var(--card) 25%,var(--card-3) 50%,var(--card) 75%);
+  background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:12px}
+@keyframes shimmer{to{background-position:-200% 0}}
+</style>
+</head>
+<body>
+<div class="glow a"></div><div class="glow b"></div><div class="grain"></div>
+<div id="app"><!-- ══════════ 1. ONBOARDING ══════════ -->
+<section class="screen active" id="s-onboard">
+  <div style="display:flex;justify-content:center;padding-top:8px">
+    <div class="logo"><svg viewBox="0 0 96 96"><path d="M31 27H65L79 43L48 76L17 43Z" fill="#fff"/></svg></div>
+  </div>
+  <div class="ob-track">
+    <div class="ob-slide on" data-i="0">
+      <div class="ob-art">📸</div>
+      <h2>Photograph<br>anything</h2>
+      <p>Snap a few angles of any item. Resell.AI identifies the exact model, brand and size in seconds.</p>
+    </div>
+    <div class="ob-slide" data-i="1">
+      <div class="ob-art">🔍</div>
+      <h2>Know what<br>it's really worth</h2>
+      <p>Real sold-comp pricing, honest condition grading, and every flaw found before a buyer finds it.</p>
+    </div>
+    <div class="ob-slide" data-i="2">
+      <div class="ob-art">🚀</div>
+      <h2>List it<br>everywhere</h2>
+      <p>Titles, descriptions and tags written for each platform. Publish straight to eBay, or copy-and-go on Poshmark and Depop.</p>
+    </div>
+  </div>
+  <div>
+    <div class="dots" id="obDots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i></div>
+    <button class="btn btn-grad" id="obBtn" onclick="obNext()">Continue</button>
+    <button class="btn btn-ghost" style="margin-top:9px;background:none;border:none;color:var(--dim);font-size:14px" onclick="finishOnboard()">Skip</button>
+  </div>
+</section>
+
+<!-- ══════════ 2. HOME ══════════ -->
+<section class="screen scrolls has-tabs" id="s-home">
+  <div class="navbar">
+    <div class="row" style="gap:10px">
+      <div class="logo sm"><svg viewBox="0 0 96 96"><path d="M31 27H65L79 43L48 76L17 43Z" fill="#fff"/></svg></div>
+      <div>
+        <div style="font-size:17px;font-weight:750;letter-spacing:-.035em">Resell.AI</div>
+        <div style="font-size:11.5px;color:var(--dim)" id="homeGreet">Ready when you are</div>
+      </div>
+    </div>
+    <button class="icon-btn" onclick="go('profile')">👤</button>
+  </div>
+
+  <div class="hero-cta" style="margin-bottom:18px">
+    <h3>What are we flipping?</h3>
+    <p>Point your camera at it. We'll handle the rest.</p>
+    <button class="btn btn-primary" onclick="startScan()">📸&nbsp; Scan an Item</button>
+  </div>
+
+  <div class="stats" style="margin-bottom:8px">
+    <div class="stat"><div class="sv" id="stScans">0</div><div class="sl">Items scanned</div></div>
+    <div class="stat"><div class="sv" id="stValue">$0</div><div class="sl">Total est. value</div></div>
+    <div class="stat"><div class="sv" id="stListed">0</div><div class="sl">Listed</div></div>
+    <div class="stat"><div class="sv" id="stBest">—</div><div class="sl">Best find</div></div>
+  </div>
+
+  <h2 class="sec">Recent scans</h2>
+  <div id="homeRecent"></div>
+
+  <h2 class="sec">What sells right now</h2>
+  <div class="hscroll" id="trendChips"></div>
+  <div style="height:8px"></div>
+</section>
+
+<!-- ══════════ 3. SCAN ══════════ -->
+<section class="screen scrolls" id="s-scan">
+  <div class="navbar">
+    <button class="icon-btn" onclick="back()">‹</button>
+    <span class="title">New Scan</span>
+    <div class="spacer38"></div>
+  </div>
+
+  <div class="err" id="scanErr"></div>
+
+  <div class="tip-card" style="margin-bottom:14px">
+    <span class="ic">💡</span>
+    <span><b>More angles = better pricing.</b> Add the tag or label, the sole or hem, and a close-up of any damage. Four photos beats one every time.</span>
+  </div>
+
+  <div class="photo-grid" id="photoGrid"></div>
+
+  <div class="btn-row" style="margin-bottom:16px">
+    <button class="btn btn-ghost btn-sm" onclick="pickCamera()">📷 Camera</button>
+    <button class="btn btn-ghost btn-sm" onclick="pickLibrary()">🖼️ Library</button>
+  </div>
+
+  <div class="field">
+    <label>Anything we should know? <span class="cnt">optional</span></label>
+    <textarea class="notes-in" id="scanNotes" placeholder="e.g. small stain on left sleeve, comes with original box, size runs large..."></textarea>
+  </div>
+
+  <div style="flex:1;min-height:10px"></div>
+  <button class="btn btn-grad" id="analyzeBtn" onclick="runAnalysis()">Analyze Item</button>
+  <div style="text-align:center;font-size:11.5px;color:var(--dim);margin-top:10px" id="scanQuota"></div>
+</section>
+
+<!-- ══════════ 4. ANALYZING ══════════ -->
+<section class="screen" id="s-analyzing">
+  <div class="scan-frame">
+    <img id="scanImg" alt="">
+    <div class="mesh"></div><div class="scanline"></div>
+    <div class="bracket tl"></div><div class="bracket tr"></div>
+    <div class="bracket bl"></div><div class="bracket br"></div>
+    <div id="nodes"></div>
+  </div>
+  <div class="scan-pct" id="scanPct">0%</div>
+  <div class="scan-msg" id="scanMsg">Initializing</div>
+  <div class="scan-track"><div class="scan-fill" id="scanFill"></div></div>
+</section>
+
+<!-- ══════════ 5. RESULTS ══════════ -->
+<section class="screen scrolls" id="s-results">
+  <div class="navbar">
+    <button class="icon-btn" onclick="go('home')">✕</button>
+    <span class="eyebrow" id="resEyebrow">Analysis Complete</span>
+    <button class="icon-btn" onclick="shareResult()" style="font-size:16px">↗</button>
+  </div>
+
+  <div class="hero-res rise" style="animation-delay:.04s">
+    <div class="ring-wrap">
+      <svg viewBox="0 0 196 196"><circle class="ring-bg" cx="98" cy="98" r="85"/><circle class="ring-fg" id="ring" cx="98" cy="98" r="85"/></svg>
+      <img class="ring-photo" id="resPhoto" alt="">
+      <div class="ring-badge" id="tierBadge">—</div>
+    </div>
+    <div><span class="overall-num" id="overallNum">0</span><span class="overall-den">/100</span></div>
+    <div class="overall-lbl">Overall Resell Score</div>
+  </div>
+
+  <div class="ident rise" style="animation-delay:.12s">
+    <h2 id="pName">—</h2>
+    <p id="pBrand">—</p>
+    <div class="conf-pill" id="confPill">—</div>
+  </div>
+
+  <div class="price-card rise" style="animation-delay:.2s">
+    <div class="eyebrow">Estimated Resale Value</div>
+    <div class="price-val" id="priceVal">$0</div>
+    <div class="price-range" id="priceRange">—</div>
+  </div>
+
+  <div class="strat rise" id="stratRow" style="animation-delay:.26s"></div>
+
+  <div class="row-between rise" style="animation-delay:.3s;margin-top:24px">
+    <h2 class="sec" style="margin:0">Condition</h2>
+    <button class="btn-sm" style="color:var(--accent);font-weight:650;font-size:14px;padding:0" onclick="go('condition')">Full report ›</button>
+  </div>
+  <div class="card" style="margin-top:10px">
+    <div class="row-between" style="margin-bottom:10px">
+      <span class="grade-badge" id="condGrade">—</span>
+      <span style="font-size:22px;font-weight:800;letter-spacing:-.04em" id="condScore">—</span>
+    </div>
+    <p style="font-size:13.5px;color:var(--mut);line-height:1.5" id="condSummary">—</p>
+  </div>
+
+  <h2 class="sec rise" style="animation-delay:.34s">Market breakdown</h2>
+  <div id="metrics"></div>
+
+  <div class="verdict rise" id="verdictBox" style="animation-delay:.44s">
+    <span class="v-emoji" id="vEmoji">✨</span>
+    <div class="v-title" id="vTitle">—</div>
+    <div class="v-sub" id="vSub">—</div>
+  </div>
+
+  <div class="rise" style="animation-delay:.5s;margin-top:18px">
+    <button class="btn btn-grad" onclick="go('platforms')">Create Listings →</button>
+    <button class="btn btn-ghost" style="margin-top:9px" onclick="saveAndHome()">Save to Inventory</button>
+  </div>
+  <div style="height:14px"></div>
+</section>
+
+<!-- ══════════ 6. CONDITION REPORT ══════════ -->
+<section class="screen scrolls" id="s-condition">
+  <div class="navbar">
+    <button class="icon-btn" onclick="back()">‹</button>
+    <span class="title">Condition Report</span>
+    <div class="spacer38"></div>
+  </div>
+  <div id="condBody"></div>
+  <div style="height:14px"></div>
+</section>
+
+<!-- ══════════ 7. PLATFORMS ══════════ -->
+<section class="screen scrolls" id="s-platforms">
+  <div class="navbar">
+    <button class="icon-btn" onclick="back()">‹</button>
+    <span class="title">Where to List</span>
+    <div class="spacer38"></div>
+  </div>
+  <p class="sub" style="margin-bottom:18px">Net payout after each platform's fees, based on your selected price of <b id="platPrice">$0</b>.</p>
+  <div id="platList"></div>
+  <div class="divider"></div>
+  <div style="font-size:12px;color:var(--dim);line-height:1.55;margin-bottom:16px">
+    <b style="color:var(--mut)">On automation:</b> eBay has a public selling API, so Resell.AI can publish there directly once you connect your account. Depop's API is invite-only. Poshmark has no public API at all — automating it would mean scraping, which breaks their terms and gets sellers banned. For those two, we prepare the full listing and hand it over so posting takes about twenty seconds.
+  </div>
+  <div style="flex:1"></div>
+  <button class="btn btn-grad" onclick="go('listing')">Write My Listings →</button>
+  <div style="height:10px"></div>
+</section>
+
+<!-- ══════════ 8. LISTING EDITOR ══════════ -->
+<section class="screen scrolls" id="s-listing">
+  <div class="navbar">
+    <button class="icon-btn" onclick="back()">‹</button>
+    <span class="title">Listing</span>
+    <button class="icon-btn" onclick="regenListing()">↻</button>
+  </div>
+  <div class="err" id="listErr"></div>
+  <div class="seg" id="listSeg"></div>
+  <div id="listBody"></div>
+  <div style="height:14px"></div>
+</section>
+
+<!-- ══════════ 9. PUBLISHING ══════════ -->
+<section class="screen" id="s-publishing">
+  <div class="navbar"><div class="spacer38"></div><span class="title">Publishing</span><div class="spacer38"></div></div>
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
+    <div id="pubSteps"></div>
+  </div>
+  <button class="btn btn-ghost" id="pubCancel" onclick="go('listing')">Cancel</button>
+</section>
+
+<!-- ══════════ 10. SUCCESS ══════════ -->
+<section class="screen" id="s-success">
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center">
+    <div class="success-mark">✓</div>
+    <h1 class="big" style="margin-bottom:10px">You're live</h1>
+    <p class="sub" id="successMsg" style="margin-bottom:22px">—</p>
+    <div id="successLinks"></div>
+  </div>
+  <button class="btn btn-grad" onclick="startScan()">Scan Another Item</button>
+  <button class="btn btn-ghost" style="margin-top:9px" onclick="go('home')">Back to Home</button>
+</section>
+
+<!-- ══════════ 11. INVENTORY ══════════ -->
+<section class="screen scrolls has-tabs" id="s-inventory">
+  <div class="navbar">
+    <span class="title" style="font-size:26px;font-weight:800;letter-spacing:-.045em">Inventory</span>
+    <button class="icon-btn" onclick="startScan()">+</button>
+  </div>
+  <div class="seg" id="invSeg">
+    <button class="on" onclick="filterInv('all',this)">All</button>
+    <button onclick="filterInv('listed',this)">Listed</button>
+    <button onclick="filterInv('draft',this)">Drafts</button>
+    <button onclick="filterInv('sold',this)">Sold</button>
+  </div>
+  <div id="invList"></div>
+  <div style="height:14px"></div>
+</section>
+
+<!-- ══════════ 12. ITEM DETAIL ══════════ -->
+<section class="screen scrolls" id="s-item">
+  <div class="navbar">
+    <button class="icon-btn" onclick="back()">‹</button>
+    <span class="title">Item</span>
+    <button class="icon-btn" onclick="deleteItem()">🗑</button>
+  </div>
+  <div id="itemBody"></div>
+  <div style="height:14px"></div>
+</section>
+
+<!-- ══════════ 13. PROFILE ══════════ -->
+<section class="screen scrolls has-tabs" id="s-profile">
+  <div class="navbar">
+    <span class="title" style="font-size:26px;font-weight:800;letter-spacing:-.045em">Profile</span>
+    <button class="icon-btn" onclick="go('settings')">⚙</button>
+  </div>
+
+  <div class="card" style="text-align:center;padding:24px 18px;margin-bottom:16px">
+    <div style="width:66px;height:66px;border-radius:50%;background:var(--grad);margin:0 auto 12px;display:grid;place-items:center;font-size:28px">👤</div>
+    <div style="font-size:19px;font-weight:750;letter-spacing:-.035em" id="profName">Reseller</div>
+    <div style="font-size:13px;color:var(--mut);margin-top:3px" id="profSince">—</div>
+  </div>
+
+  <div class="stats" style="margin-bottom:20px">
+    <div class="stat"><div class="sv" id="pfScans">0</div><div class="sl">Total scans</div></div>
+    <div class="stat"><div class="sv" id="pfValue">$0</div><div class="sl">Inventory value</div></div>
+    <div class="stat"><div class="sv" id="pfListed">0</div><div class="sl">Listings created</div></div>
+    <div class="stat"><div class="sv" id="pfAvg">—</div><div class="sl">Avg. score</div></div>
+  </div>
+
+  <h2 class="sec">Connected accounts</h2>
+  <div id="accountList"></div>
+  <div style="height:14px"></div>
+</section>
+
+<!-- ══════════ 14. SETTINGS ══════════ -->
+<section class="screen scrolls" id="s-settings">
+  <div class="navbar">
+    <button class="icon-btn" onclick="back()">‹</button>
+    <span class="title">Settings</span>
+    <div class="spacer38"></div>
+  </div>
+
+  <h2 class="sec" style="margin-top:0">Preferences</h2>
+  <div class="card">
+    <div class="list-link"><span>Default price strategy</span><span class="lv" id="setStrat">Market ›</span></div>
+    <div class="list-link"><span>Listing tone</span><span class="lv" id="setTone">Clean ›</span></div>
+    <div class="list-link"><span>Currency</span><span class="lv">USD ›</span></div>
+  </div>
+
+  <h2 class="sec">Marketplace accounts</h2>
+  <div id="setAccounts"></div>
+
+  <h2 class="sec">About</h2>
+  <div class="card">
+    <div class="list-link"><span>Version</span><span class="lv">2.0.0</span></div>
+    <div class="list-link"><span>Analysis engine</span><span class="lv" id="setModel">—</span></div>
+    <div class="list-link" onclick="showSheet('privacy')"><span>Privacy</span><span class="lv">›</span></div>
+    <div class="list-link" onclick="showSheet('legal')"><span>Marketplace terms</span><span class="lv">›</span></div>
+  </div>
+
+  <div style="margin-top:20px">
+    <button class="btn btn-ghost" style="color:var(--red)" onclick="clearAll()">Clear all data</button>
+  </div>
+  <div style="height:14px"></div>
+</section>
+</div>
+<nav class="tabbar" id="tabbar"></nav>
+<div class="sheet-bg" id="sheetBg" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet"><div class="grab"></div><div id="sheetBody"></div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="fileInput" accept="image/*" multiple>
+<input type="file" id="camInput" accept="image/*" capture="environment">
+<script>/* ═══════════════════════════════════════════════════════════════════════════
+   Resell.AI v2 — client
+   No API key lives here. Every AI call goes through this app's own server,
+   which holds the key. That's what makes it safe to ship publicly.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* The app is useless without its server — that's where the API key lives.
+   Opening index.html straight off the disk gives a file:// origin, so every
+   request fails with a cryptic "Failed to fetch". Detect it and say so. */
+const OFFLINE_FILE = location.protocol === 'file:';
+const API = OFFLINE_FILE ? '' : location.origin;
+
+function serverHelp() {
+  return OFFLINE_FILE
+    ? 'This app needs its server running — that\'s where the API key lives, so it never ships to your device.<br><br>' +
+      'Close this file, open a terminal in the <b>resellai</b> folder and run:<br>' +
+      '<code style="display:inline-block;margin:7px 0;padding:6px 10px;background:rgba(255,255,255,.1);border-radius:7px">node server.mjs</code><br>' +
+      'Then go to <b>http://localhost:8080</b> in your browser.'
+    : 'Can\'t reach the server. If you\'re running it locally, check the terminal — it may have stopped.<br><br>' +
+      'Start it with:<br><code style="display:inline-block;margin:7px 0;padding:6px 10px;background:rgba(255,255,255,.1);border-radius:7px">node server.mjs</code>';
+}
+
+/* Turn network-layer failures into something a human can act on. */
+function friendlyError(err) {
+  const m = String(err?.message || err || '');
+  if (OFFLINE_FILE || /failed to fetch|networkerror|load failed/i.test(m)) return serverHelp();
+  return m || 'Something went wrong. Try again.';
+}
+const DEVICE_ID = (() => {
+  let d = store('deviceId');
+  if (!d) { d = 'dev-' + Math.random().toString(36).slice(2) + Date.now().toString(36); store('deviceId', d); }
+  return d;
+})();
+
+/* ───────── storage (safe wrapper — falls back to memory) ───────── */
+const _mem = {};
+function store(k, v) {
+  const key = 'rai.' + k;
+  try {
+    if (v === undefined) { const r = localStorage.getItem(key); return r ? JSON.parse(r) : null; }
+    localStorage.setItem(key, JSON.stringify(v)); return v;
+  } catch {
+    if (v === undefined) return _mem[key] ?? null;
+    _mem[key] = v; return v;
+  }
+}
+
+/* ───────── state ───────── */
+let photos = [];            // data URLs
+let current = null;         // active analysis
+let listings = {};          // platform -> listing object
+let selectedPlatforms = ['ebay'];
+let strategy = store('strategy') || 'market';
+let tone = store('tone') || 'clean';
+let inventory = store('inventory') || [];
+let viewingItem = null;
+let invFilter = 'all';
+let navStack = [];
+let scanTimers = [];
+let obIndex = 0;
+
+const PLATFORMS = {
+  ebay:     { name:'eBay',     color:'#0064D2', letter:'e', auto:true,
+              desc:'Biggest buyer pool. Best for electronics, collectibles, sneakers.' },
+  poshmark: { name:'Poshmark', color:'#731A3B', letter:'P', auto:false,
+              desc:'Strong for women\'s fashion and mid-range brands.' },
+  depop:    { name:'Depop',    color:'#FF2300', letter:'D', auto:'gated',
+              desc:'Gen Z audience. Vintage, streetwear, y2k pieces do best.' },
+  mercari:  { name:'Mercari',  color:'#5B2D8F', letter:'M', auto:false,
+              desc:'Low fees, casual buyers. Good all-rounder.' }
+};
+
+const METRICS = [
+  {key:'resellValue',  name:'Resell Value',   note:{hi:'Sells fast and holds its price.', mid:'Moves at a fair price with patience.', lo:'Hard to flip for real money.'}},
+  {key:'demand',       name:'Demand',         note:{hi:'Lots of active buyers right now.', mid:'Steady but not urgent interest.', lo:'Very few people are searching for this.'}},
+  {key:'trendingLevel',name:'Trending',       note:{hi:'Peaking in the market this season.', mid:'Stable — no big hype either way.', lo:'Interest has cooled off.'}},
+  {key:'rarityLevel',  name:'Rarity',         note:{hi:'Limited or hard to find.', mid:'Somewhat common but not flooded.', lo:'Mass produced and widely available.'}}
+];
+
+const SCAN_MSGS = ['Locking onto the item…','Reading brand markers and logos…','Grading surface condition…','Cross-referencing recent sold listings…','Measuring buyer demand…','Detecting rarity signals…','Checking if this is trending…','Pricing against real comps…','Compiling your report…'];
+
+const TRENDS = ['Vintage Carhartt','Jordan 4s','Y2K denim','Arc\'teryx shells','Polo bear knits','Sambas','Film cameras','Stanley cups','Pokémon sealed','Patagonia fleece'];
+
+/* ═════════════ NAVIGATION ═════════════ */
+const TAB_SCREENS = ['home','inventory','profile'];
+
+function go(id, opts = {}) {
+  const target = document.getElementById('s-' + id);
+  if (!target) return;
+  const cur = document.querySelector('.screen.active');
+  if (cur === target) return;
+  if (cur && !opts.replace) navStack.push(cur.id.replace('s-', ''));
+
+  document.querySelectorAll('.screen').forEach(s => { s.classList.remove('active','back-out'); });
+  target.classList.add('active');
+  target.scrollTop = 0;
+
+  const tb = document.getElementById('tabbar');
+  tb.classList.toggle('show', TAB_SCREENS.includes(id));
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === id));
+
+  if (id === 'home') renderHome();
+  if (id === 'inventory') renderInventory();
+  if (id === 'profile') renderProfile();
+  if (id === 'settings') renderSettings();
+  if (id === 'platforms') renderPlatforms();
+  if (id === 'condition') renderCondition();
+  haptic();
+}
+
+function back() {
+  const prev = navStack.pop();
+  if (!prev) return go('home', { replace: true });
+  go(prev, { replace: true });
+}
+function tabTo(id) { navStack = []; go(id, { replace: true }); }
+
+function haptic() { try { navigator.vibrate?.(8); } catch {} }
+
+/* ═════════════ ONBOARDING ═════════════ */
+function obNext() {
+  obIndex++;
+  if (obIndex > 2) return finishOnboard();
+  document.querySelectorAll('.ob-slide').forEach(s => s.classList.toggle('on', +s.dataset.i === obIndex));
+  document.querySelectorAll('#obDots .dot').forEach((d, i) => d.classList.toggle('on', i === obIndex));
+  document.getElementById('obBtn').textContent = obIndex === 2 ? 'Get Started' : 'Continue';
+  haptic();
+}
+function finishOnboard() {
+  store('onboarded', true);
+  if (!store('joined')) store('joined', Date.now());
+  tabTo('home');
+}
+
+/* ═════════════ PHOTOS ═════════════ */
+const fileEl = document.getElementById('fileInput');
+const camEl  = document.getElementById('camInput');
+[fileEl, camEl].forEach(el => el.addEventListener('change', e => {
+  [...(e.target.files || [])].slice(0, 8 - photos.length).forEach(loadImage);
+  e.target.value = '';
+}));
+function pickCamera() { camEl.click(); }
+function pickLibrary() { fileEl.click(); }
+
+function loadImage(file) {
+  const fr = new FileReader();
+  fr.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      const MAX = 1400;
+      let { width: w, height: h } = img;
+      if (w > MAX || h > MAX) { const r = Math.min(MAX / w, MAX / h); w = Math.round(w * r); h = Math.round(h * r); }
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+      photos.push(c.toDataURL('image/jpeg', 0.86));
+      renderPhotoGrid(); hideErr('scanErr');
+    };
+    img.onerror = () => showErr('scanErr', 'That file could not be read as an image. Try a JPG or PNG.');
+    img.src = ev.target.result;
+  };
+  fr.readAsDataURL(file);
+}
+
+function renderPhotoGrid() {
+  const g = document.getElementById('photoGrid');
+  let html = photos.map((p, i) => `
+    <div class="photo-cell${i === 0 ? ' primary' : ''}">
+      <img src="${p}" alt="">
+      <button class="del" onclick="removePhoto(${i})">✕</button>
+    </div>`).join('');
+  if (photos.length < 8) {
+    html += `<button class="photo-cell add" onclick="pickLibrary()">
+      <span>+</span><span class="lbl">${photos.length ? 'Add' : 'Add photo'}</span></button>`;
+  }
+  g.innerHTML = html;
+  document.getElementById('analyzeBtn').disabled = photos.length === 0;
+}
+function removePhoto(i) { photos.splice(i, 1); renderPhotoGrid(); haptic(); }
+
+function startScan() {
+  photos = []; current = null; listings = {};
+  document.getElementById('scanNotes').value = '';
+  hideErr('scanErr');
+  renderPhotoGrid();
+  navStack = ['home'];
+  go('scan', { replace: true });
+}
+
+/* ═════════════ ERRORS / TOAST ═════════════ */
+function showErr(id, m) { const e = document.getElementById(id); if (!e) return; e.innerHTML = m; e.classList.add('show'); }
+function hideErr(id) { document.getElementById(id)?.classList.remove('show'); }
+let toastT;
+function toast(m) {
+  const t = document.getElementById('toast');
+  t.textContent = m; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2300);
+}
+
+/* ═════════════ SCAN ANIMATION ═════════════ */
+function buildNodes() {
+  const box = document.getElementById('nodes'); box.innerHTML = '';
+  for (let i = 0; i < 14; i++) {
+    const n = document.createElement('div');
+    n.className = 'node';
+    n.style.left = (12 + Math.random() * 76) + '%';
+    n.style.top = (12 + Math.random() * 76) + '%';
+    n.style.animationDelay = (Math.random() * 1.7) + 's';
+    box.appendChild(n);
+  }
+}
+function startScanAnim() {
+  buildNodes();
+  document.getElementById('scanImg').src = photos[0];
+  const pctEl = document.getElementById('scanPct'), fillEl = document.getElementById('scanFill'), msgEl = document.getElementById('scanMsg');
+  let pct = 0, mi = 0;
+  pctEl.textContent = '0%'; fillEl.style.width = '0%'; msgEl.textContent = SCAN_MSGS[0];
+  const tick = setInterval(() => {
+    const step = pct < 55 ? 2.2 : pct < 80 ? 1.0 : 0.3;
+    pct = Math.min(92, pct + step);
+    pctEl.textContent = Math.floor(pct) + '%'; fillEl.style.width = pct + '%';
+  }, 90);
+  const swap = setInterval(() => {
+    mi = (mi + 1) % SCAN_MSGS.length;
+    msgEl.style.opacity = 0;
+    setTimeout(() => { msgEl.textContent = SCAN_MSGS[mi]; msgEl.style.opacity = 1; }, 280);
+  }, 2000);
+  scanTimers = [tick, swap];
+}
+function stopScanAnim() { scanTimers.forEach(clearInterval); scanTimers = []; }
+function finishScanAnim() {
+  return new Promise(res => {
+    stopScanAnim();
+    const pctEl = document.getElementById('scanPct'), fillEl = document.getElementById('scanFill');
+    document.getElementById('scanMsg').textContent = 'Done';
+    let p = parseInt(pctEl.textContent) || 0;
+    const t = setInterval(() => {
+      p = Math.min(100, p + 2);
+      pctEl.textContent = p + '%'; fillEl.style.width = p + '%';
+      if (p >= 100) { clearInterval(t); setTimeout(res, 400); }
+    }, 20);
+  });
+}
+
+/* ═════════════ ANALYSIS ═════════════ */
+async function runAnalysis() {
+  hideErr('scanErr');
+  if (!photos.length) return showErr('scanErr', 'Add at least one photo first.');
+
+  go('analyzing');
+  startScanAnim();
+  const minTime = new Promise(r => setTimeout(r, 3600));
+
+  try {
+    const req = fetch(API + '/api/analyze', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-device-id': DEVICE_ID },
+      body: JSON.stringify({ images: photos, notes: document.getElementById('scanNotes').value.trim() })
+    }).then(async r => {
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || `Analysis failed (${r.status})`);
+      return j;
+    });
+
+    const [data] = await Promise.all([req, minTime]);
+    await finishScanAnim();
+    current = data;
+    current.photos = photos.slice();
+    current.id = 'it-' + Date.now();
+    current.scannedAt = Date.now();
+    current.status = 'draft';
+    renderResults(data);
+    go('results', { replace: true });
+    navStack = ['home'];
+  } catch (err) {
+    stopScanAnim();
+    go('scan', { replace: true });
+    showErr('scanErr', friendlyError(err));
+  }
+}
+
+/* ═════════════ HELPERS ═════════════ */
+const clamp = n => Math.max(0, Math.min(100, Math.round(Number(n) || 0)));
+const tone3 = n => n >= 70 ? 'green' : n >= 40 ? 'yellow' : 'red';
+const toneHex = n => n >= 70 ? '#30D158' : n >= 40 ? '#FFD60A' : '#FF453A';
+const money = n => '$' + Math.round(Number(n) || 0).toLocaleString();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+function countUp(el, to, dur = 1300, prefix = '') {
+  const t0 = performance.now();
+  (function step(now) {
+    const p = Math.min(1, (now - t0) / dur);
+    const e = 1 - Math.pow(1 - p, 4);
+    el.textContent = prefix + Math.round(to * e).toLocaleString();
+    if (p < 1) requestAnimationFrame(step);
+  })(t0);
+}
+
+function overallOf(d) {
+  return Math.round(clamp(d.resellValue) * .32 + clamp(d.demand) * .26 +
+    clamp(d.trendingLevel) * .14 + clamp(d.rarityLevel) * .14 + clamp(d.conditionScore) * .14);
+}
+function priceFor(d, s = strategy) {
+  if (s === 'quick') return Math.round(d.quickSalePrice || d.priceLow || d.averagePrice || 0);
+  if (s === 'patient') return Math.round(d.patientPrice || d.priceHigh || d.averagePrice || 0);
+  return Math.round(d.averagePrice || 0);
+}
+
+/* ═════════════ RESULTS ═════════════ */
+function renderResults(d) {
+  const overall = overallOf(d);
+  document.getElementById('resPhoto').src = d.photos?.[0] || photos[0];
+  document.getElementById('pName').textContent = d.productName || 'Unidentified item';
+  document.getElementById('pBrand').textContent = [d.brand, d.size ? `Size ${d.size}` : null, d.colorway].filter(Boolean).join(' · ') || '—';
+
+  const conf = clamp(d.priceConfidence);
+  const cp = document.getElementById('confPill');
+  cp.innerHTML = `<span style="width:6px;height:6px;border-radius:50%;background:${toneHex(conf)}"></span> ${conf}% price confidence${d.sellThroughDays ? ` · sells in ~${d.sellThroughDays}d` : ''}`;
+
+  document.getElementById('priceRange').textContent =
+    `Recent sales between ${money(d.priceLow)} and ${money(d.priceHigh)}`;
+  document.querySelector('#s-results .price-card').style.setProperty('--glow',
+    overall >= 70 ? 'rgba(48,209,88,.17)' : overall >= 40 ? 'rgba(255,214,10,.15)' : 'rgba(255,69,58,.14)');
+
+  // strategy selector
+  document.getElementById('stratRow').innerHTML = [
+    ['quick', 'Quick sale', '~3 days', d.quickSalePrice || d.priceLow],
+    ['market', 'Market', 'typical', d.averagePrice],
+    ['patient', 'Patient', 'weeks', d.patientPrice || d.priceHigh]
+  ].map(([k, n, sd, p]) => `
+    <button class="strat-opt${strategy === k ? ' on' : ''}" onclick="setStrategy('${k}')">
+      <div class="sp">${money(p)}</div><div class="sn">${n}</div><div class="sd">${sd}</div>
+    </button>`).join('');
+
+  // condition summary
+  document.getElementById('condGrade').textContent = d.conditionGrade || '—';
+  const cs = clamp(d.conditionScore);
+  const csEl = document.getElementById('condScore');
+  csEl.textContent = cs; csEl.style.color = toneHex(cs);
+  document.getElementById('condSummary').textContent = d.conditionSummary || '—';
+
+  // metrics
+  const s = {}; METRICS.forEach(m => s[m.key] = clamp(d[m.key]));
+  document.getElementById('metrics').innerHTML = METRICS.map((m, i) => {
+    const v = s[m.key], t = tone3(v);
+    const note = v >= 70 ? m.note.hi : v >= 40 ? m.note.mid : m.note.lo;
+    return `<div class="metric ${t} rise" style="animation-delay:${.36 + i * .06}s">
+      <div class="m-top"><span class="m-name">${m.name}</span><span class="m-val" id="mv-${m.key}">0</span></div>
+      <div class="m-track"><div class="m-fill" id="mf-${m.key}"></div></div>
+      <div class="m-note">${note}</div></div>`;
+  }).join('');
+
+  // verdict
+  const tier = overall >= 80 ? 'Elite Flip' : overall >= 65 ? 'Strong Flip' : overall >= 45 ? 'Decent Flip' : overall >= 28 ? 'Weak Flip' : 'Pass';
+  document.getElementById('tierBadge').textContent = tier;
+  const v = overall >= 80 ? ['🔥','Elite Flip','This is the kind of item people set alerts for. Move on it.']
+          : overall >= 65 ? ['💰','Strong Flip','Solid margin here. Photograph it well and it will sell.']
+          : overall >= 45 ? ['✨','Decent Flip','Worth listing, but do not expect it to fly off the shelf.']
+          : overall >= 28 ? ['🤔','Weak Flip','Thin margins. Only worth it if you got it very cheap.']
+          :                 ['⚠️','Pass','The resale market is not there. Your time is worth more.'];
+  document.getElementById('vEmoji').textContent = v[0];
+  document.getElementById('vTitle').textContent = v[1];
+  document.getElementById('vSub').textContent = d.verdict || v[2];
+  document.getElementById('verdictBox').style.borderColor = toneHex(overall) + '55';
+  document.getElementById('resEyebrow').textContent = 'Analysis Complete';
+
+  // animate
+  const ring = document.getElementById('ring');
+  ring.style.transition = 'none'; ring.style.strokeDashoffset = 534.07;
+  document.getElementById('overallNum').textContent = '0';
+  document.getElementById('priceVal').textContent = '$0';
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    ring.style.transition = '';
+    ring.style.stroke = toneHex(overall);
+    ring.style.strokeDashoffset = 534.07 * (1 - overall / 100);
+    setTimeout(() => {
+      countUp(document.getElementById('overallNum'), overall, 1400);
+      countUp(document.getElementById('priceVal'), priceFor(d), 1500, '$');
+      METRICS.forEach((m, i) => setTimeout(() => {
+        const f = document.getElementById('mf-' + m.key); if (f) f.style.width = s[m.key] + '%';
+        const el = document.getElementById('mv-' + m.key); if (el) countUp(el, s[m.key], 950);
+      }, 300 + i * 100));
+    }, 170);
+  }));
+}
+
+function setStrategy(k) {
+  strategy = k; store('strategy', k);
+  document.querySelectorAll('#stratRow .strat-opt').forEach((b, i) =>
+    b.classList.toggle('on', ['quick','market','patient'][i] === k));
+  if (current) countUp(document.getElementById('priceVal'), priceFor(current), 500, '$');
+  haptic();
+}
+
+/* ═════════════ CONDITION REPORT ═════════════ */
+function renderCondition() {
+  const d = current; if (!d) return;
+  const cs = clamp(d.conditionScore);
+  const defects = Array.isArray(d.defects) ? d.defects : [];
+  const totalImpact = defects.reduce((a, x) => a + Math.abs(Number(x.priceImpact) || 0), 0);
+
+  document.getElementById('condBody').innerHTML = `
+    <div class="card" style="text-align:center;padding:24px 18px;margin-bottom:16px">
+      <div class="eyebrow">Assessed Grade</div>
+      <div style="font-size:32px;font-weight:800;letter-spacing:-.045em;margin:8px 0 4px;color:${toneHex(cs)}">${esc(d.conditionGrade || '—')}</div>
+      <div style="font-size:14px;color:var(--mut)">${cs}/100 condition score</div>
+    </div>
+
+    <p class="sub" style="margin-bottom:20px">${esc(d.conditionSummary || '')}</p>
+
+    <h2 class="sec">Flaws found${defects.length ? ` (${defects.length})` : ''}</h2>
+    ${defects.length ? defects.map(x => `
+      <div class="defect">
+        <span class="sev ${esc(x.severity || 'minor')}"></span>
+        <div style="flex:1;min-width:0">
+          <div class="dt">${esc(x.type || 'Flaw')}</div>
+          <div class="dw">${esc(x.where || '')} · ${esc(x.severity || 'minor')}</div>
+        </div>
+        ${x.priceImpact ? `<span class="di">−${money(Math.abs(x.priceImpact))}</span>` : ''}
+      </div>`).join('') + (totalImpact ? `
+      <div class="card tight" style="margin-top:6px;display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:13.5px;color:var(--mut)">Estimated total impact</span>
+        <span style="font-size:17px;font-weight:800;color:var(--red)">−${money(totalImpact)}</span>
+      </div>` : '') : `
+      <div class="card" style="text-align:center;padding:26px">
+        <div style="font-size:32px;margin-bottom:8px">✨</div>
+        <div style="font-size:15px;font-weight:650">No visible flaws</div>
+        <div style="font-size:13px;color:var(--mut);margin-top:5px;line-height:1.5">Nothing detected in these photos. Still worth a close look in person before you promise "flawless" to a buyer.</div>
+      </div>`}
+
+    <h2 class="sec">Authenticity</h2>
+    <div class="card">
+      <div class="row-between" style="margin-bottom:9px">
+        <span style="font-size:15px;font-weight:650">${
+          d.authenticity?.verdict === 'likely-authentic' ? '✓ Likely authentic' :
+          d.authenticity?.verdict === 'red-flags' ? '⚠️ Red flags present' : '? Cannot confirm'}</span>
+      </div>
+      <p style="font-size:13.5px;color:var(--mut);line-height:1.5">${esc(d.authenticity?.reasoning || 'Not assessed.')}</p>
+      <p style="font-size:12px;color:var(--dim);line-height:1.5;margin-top:11px;padding-top:11px;border-top:1px solid var(--line)">A photo can't authenticate an item. For anything above a few hundred dollars, use a platform with authentication built in.</p>
+    </div>
+
+    <h2 class="sec">Your photos</h2>
+    <div class="card">
+      <div class="row-between" style="margin-bottom:10px">
+        <span style="font-size:14.5px;font-weight:650">Photo quality</span>
+        <span style="font-size:19px;font-weight:800;color:${toneHex(clamp(d.photoQuality?.score))}">${clamp(d.photoQuality?.score)}</span>
+      </div>
+      <p style="font-size:13.5px;color:var(--mut);line-height:1.5">${esc(d.photoQuality?.advice || '')}</p>
+    </div>
+
+    <h2 class="sec">Item details</h2>
+    <div class="card">
+      ${[['Brand', d.brand], ['Category', d.subcategory || d.category], ['Size', d.size],
+         ['Colorway', d.colorway], ['Material', d.materials], ['Style code', d.styleCode], ['Era', d.yearEra]]
+        .filter(([, v]) => v).map(([k, v]) =>
+        `<div class="list-link"><span>${k}</span><span class="lv">${esc(v)}</span></div>`).join('')}
+    </div>`;
+}
+
+/* ═════════════ PLATFORMS ═════════════ */
+async function renderPlatforms() {
+  const d = current; if (!d) return;
+  const price = priceFor(d);
+  document.getElementById('platPrice').textContent = money(price);
+
+  let ebayStatus = { configured: false, connected: false };
+  let depopStatus = { configured: false };
+  try {
+    [ebayStatus, depopStatus] = await Promise.all([
+      fetch(API + '/api/ebay/status', { headers: { 'x-device-id': DEVICE_ID } }).then(r => r.json()),
+      fetch(API + '/api/depop/status').then(r => r.json())
+    ]);
+  } catch {}
+
+  const fit = d.platformFit || {};
+  const order = Object.keys(PLATFORMS).sort((a, b) => (fit[b] || 0) - (fit[a] || 0));
+
+  document.getElementById('platList').innerHTML = order.map(k => {
+    const p = PLATFORMS[k];
+    const net = d.netPayout?.[k];
+    const netVal = net ? net[strategy === 'quick' ? 'atQuick' : strategy === 'patient' ? 'atPatient' : 'atMarket'] : price;
+    const isBest = d.bestPlatform === k;
+    let badge;
+    if (k === 'ebay') badge = ebayStatus.configured
+      ? `<span class="badge auto">${ebayStatus.connected ? 'Connected' : 'Auto-list'}</span>`
+      : `<span class="badge locked">Setup needed</span>`;
+    else if (k === 'depop') badge = depopStatus.configured
+      ? `<span class="badge auto">Auto-list</span>`
+      : `<span class="badge locked">API invite-only</span>`;
+    else badge = `<span class="badge manual">Copy &amp; go</span>`;
+
+    return `<div class="plat${selectedPlatforms.includes(k) ? ' on' : ''}" onclick="togglePlatform('${k}')">
+      <div class="pic" style="background:${p.color}">${p.letter}</div>
+      <div class="pinfo">
+        <div class="pn">${p.name} ${isBest ? '<span class="badge best">Best fit</span>' : ''}</div>
+        <div class="pd">${badge} ${esc(net?.note || '')}</div>
+        ${isBest && d.platformReason ? `<div class="pd" style="margin-top:5px;color:var(--cyan)">${esc(d.platformReason)}</div>` : ''}
+      </div>
+      <div class="pnet"><div class="v">${money(netVal)}</div><div class="l">you keep</div></div>
+      <div class="check">✓</div>
+    </div>`;
+  }).join('');
+}
+
+function togglePlatform(k) {
+  const i = selectedPlatforms.indexOf(k);
+  if (i >= 0) { if (selectedPlatforms.length > 1) selectedPlatforms.splice(i, 1); }
+  else selectedPlatforms.push(k);
+  renderPlatforms(); haptic();
+}
+
+/* ═════════════ LISTING EDITOR ═════════════ */
+let activeListPlatform = null;
+
+async function go_listing_init() {
+  activeListPlatform = selectedPlatforms[0];
+  document.getElementById('listSeg').innerHTML = selectedPlatforms.map(k =>
+    `<button class="${k === activeListPlatform ? 'on' : ''}" onclick="switchListing('${k}')">${PLATFORMS[k].name}</button>`).join('');
+  await loadListing(activeListPlatform);
+}
+
+function switchListing(k) {
+  activeListPlatform = k;
+  document.querySelectorAll('#listSeg button').forEach((b, i) =>
+    b.classList.toggle('on', selectedPlatforms[i] === k));
+  loadListing(k);
+}
+
+async function loadListing(platform, force = false) {
+  hideErr('listErr');
+  const body = document.getElementById('listBody');
+  if (listings[platform] && !force) return renderListing(platform);
+
+  body.innerHTML = `<div class="skel" style="height:44px;margin-bottom:15px"></div>
+    <div class="skel" style="height:150px;margin-bottom:15px"></div>
+    <div class="skel" style="height:44px"></div>
+    <div style="text-align:center;color:var(--mut);font-size:13.5px;margin-top:18px">Writing your ${PLATFORMS[platform].name} listing…</div>`;
+
+  try {
+    const r = await fetch(API + '/api/listing', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-device-id': DEVICE_ID },
+      body: JSON.stringify({ item: current, platform, tone })
+    });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || 'Could not write the listing.');
+    j.suggestedPrice = j.suggestedPrice || priceFor(current);
+    listings[platform] = j;
+    renderListing(platform);
+  } catch (e) {
+    body.innerHTML = '';
+    showErr('listErr', friendlyError(e));
+  }
+}
+function regenListing() { if (activeListPlatform) loadListing(activeListPlatform, true); }
+
+function renderListing(platform) {
+  const l = listings[platform];
+  const p = PLATFORMS[platform];
+  const limit = platform === 'depop' ? 65 : 80;
+  const net = current.netPayout?.[platform];
+  const netVal = net ? Math.round(netFromPrice(platform, l.suggestedPrice)) : l.suggestedPrice;
+
+  document.getElementById('listBody').innerHTML = `
+    <div class="field">
+      <label>Title <span class="cnt${l.title.length > limit ? ' over' : ''}" id="titleCnt">${l.title.length}/${limit}</span></label>
+      <input class="inp" id="lTitle" value="${esc(l.title)}" oninput="onTitleInput(${limit})">
+    </div>
+
+    <div class="field">
+      <label>Price <span class="cnt">you keep ${money(netVal)} after fees</span></label>
+      <div class="price-inp"><span>$</span><input id="lPrice" type="number" inputmode="decimal" value="${l.suggestedPrice}" oninput="onPriceInput('${platform}')"></div>
+    </div>
+
+    <div class="field">
+      <label>Condition</label>
+      <input class="inp" id="lCond" value="${esc(l.conditionLabel || current.conditionGrade || '')}">
+    </div>
+
+    <div class="field">
+      <label>Description</label>
+      <textarea class="inp" id="lDesc">${esc(l.description)}</textarea>
+    </div>
+
+    ${l.flawsDisclosure ? `<div class="field">
+      <label>Flaws disclosure <span class="cnt">protects you from returns</span></label>
+      <textarea class="inp" id="lFlaws" style="min-height:80px">${esc(l.flawsDisclosure)}</textarea>
+    </div>` : ''}
+
+    <div class="field">
+      <label>Tags</label>
+      <div class="tagbox">${(l.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
+    </div>
+
+    ${l.shippingTip ? `<div class="tip-card" style="margin-bottom:16px"><span class="ic">📦</span><span>${esc(l.shippingTip)}</span></div>` : ''}
+
+    <div class="btn-row" style="margin-bottom:10px">
+      <button class="btn btn-ghost btn-sm" onclick="copyListing('${platform}')">📋 Copy all</button>
+      <button class="btn btn-ghost btn-sm" onclick="saveAndHome()">💾 Save draft</button>
+    </div>
+    <button class="btn btn-grad" onclick="publish('${platform}')">${publishLabel(platform)}</button>
+    <div style="height:6px"></div>`;
+}
+
+function publishLabel(platform) {
+  if (platform === 'ebay') return 'Publish to eBay';
+  if (platform === 'depop') return 'Publish to Depop';
+  return `Open ${PLATFORMS[platform].name} & Paste`;
+}
+
+function netFromPrice(platform, price) {
+  const F = { ebay:{p:.1335,f:.40}, poshmark:{p:.20,f:0,u:2.95}, depop:{p:.0349,f:.49}, mercari:{p:.10,f:.50} }[platform];
+  if (!F) return price;
+  if (F.u && price < 15) return Math.max(0, price - F.u);
+  return Math.max(0, price - price * F.p - F.f);
+}
+
+function onTitleInput(limit) {
+  const v = document.getElementById('lTitle').value;
+  listings[activeListPlatform].title = v;
+  const c = document.getElementById('titleCnt');
+  c.textContent = `${v.length}/${limit}`;
+  c.classList.toggle('over', v.length > limit);
+}
+function onPriceInput(platform) {
+  const v = Number(document.getElementById('lPrice').value) || 0;
+  listings[platform].suggestedPrice = v;
+  const lbl = document.querySelector('#listBody .field:nth-child(2) .cnt');
+  if (lbl) lbl.textContent = `you keep ${money(netFromPrice(platform, v))} after fees`;
+}
+
+function syncListingFromForm(platform) {
+  const l = listings[platform];
+  l.title = document.getElementById('lTitle')?.value ?? l.title;
+  l.description = document.getElementById('lDesc')?.value ?? l.description;
+  l.suggestedPrice = Number(document.getElementById('lPrice')?.value) || l.suggestedPrice;
+  l.conditionLabel = document.getElementById('lCond')?.value ?? l.conditionLabel;
+  const f = document.getElementById('lFlaws'); if (f) l.flawsDisclosure = f.value;
+  return l;
+}
+
+function copyListing(platform) {
+  const l = syncListingFromForm(platform);
+  const txt = `${l.title}\n\n$${l.suggestedPrice}\n\n${l.description}\n\n${l.flawsDisclosure || ''}\n\n${(l.tags || []).map(t => '#' + String(t).replace(/\s+/g, '')).join(' ')}`.trim();
+  navigator.clipboard?.writeText(txt).then(() => toast('Listing copied')).catch(() => toast('Could not copy'));
+  haptic();
+}
+
+/* ═════════════ PUBLISHING ═════════════ */
+async function publish(platform) {
+  const l = syncListingFromForm(platform);
+  if (!l.title.trim()) return showErr('listErr', 'Give the listing a title first.');
+  if (!l.suggestedPrice) return showErr('listErr', 'Set a price first.');
+
+  if (platform === 'ebay') return publishEbay(l);
+  if (platform === 'depop') return publishDepop(l);
+  return publishAssisted(platform, l);
+}
+
+function pubSteps(steps) {
+  document.getElementById('pubSteps').innerHTML = steps.map((s, i) =>
+    `<div class="pub-step" id="ps-${i}"><div class="st"></div><div><div class="pt">${s.t}</div><div class="pm">${s.m || ''}</div></div></div>`).join('');
+}
+function pubStep(i, state, msg) {
+  const el = document.getElementById('ps-' + i); if (!el) return;
+  el.className = 'pub-step ' + state;
+  el.querySelector('.st').textContent = state === 'done' ? '✓' : state === 'fail' ? '✕' : '';
+  if (msg) el.querySelector('.pm').textContent = msg;
+}
+
+async function publishEbay(l) {
+  go('publishing');
+  pubSteps([
+    { t: 'Checking your eBay connection', m: '' },
+    { t: 'Uploading photos', m: '' },
+    { t: 'Creating the listing', m: '' },
+    { t: 'Going live', m: '' }
+  ]);
+  document.getElementById('pubCancel').style.display = 'none';
+
+  try {
+    pubStep(0, 'doing');
+    const st = await fetch(API + '/api/ebay/status', { headers: { 'x-device-id': DEVICE_ID } }).then(r => r.json());
+
+    if (!st.configured) {
+      pubStep(0, 'fail', 'eBay is not set up on this server');
+      document.getElementById('pubCancel').style.display = '';
+      return showSheet('ebaySetup');
+    }
+    if (!st.connected) {
+      pubStep(0, 'fail', 'Connect your eBay account to continue');
+      document.getElementById('pubCancel').style.display = '';
+      return connectEbay();
+    }
+    pubStep(0, 'done', `Connected · ${st.env}`);
+
+    pubStep(1, 'doing');
+    // eBay requires hosted image URLs. Your own image host goes here; until
+    // then we publish text-first and you add photos in Seller Hub.
+    const imageUrls = current.hostedImageUrls || [];
+    pubStep(1, imageUrls.length ? 'done' : 'done', imageUrls.length ? `${imageUrls.length} photos` : 'Add photos in Seller Hub — see README');
+
+    pubStep(2, 'doing');
+    const r = await fetch(API + '/api/ebay/publish', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-device-id': DEVICE_ID },
+      body: JSON.stringify({ item: current, listing: l, imageUrls })
+    });
+    const j = await r.json();
+    if (!r.ok) { pubStep(2, 'fail', j.error); document.getElementById('pubCancel').style.display = ''; return; }
+    pubStep(2, 'done', `Offer ${j.offerId}`);
+
+    pubStep(3, 'doing');
+    await new Promise(r => setTimeout(r, 500));
+    pubStep(3, 'done', `Listing ${j.listingId}`);
+
+    saveItem('listed', { ebay: j.url });
+    setTimeout(() => {
+      document.getElementById('successMsg').textContent = `${l.title} is live on eBay at $${l.suggestedPrice}.`;
+      document.getElementById('successLinks').innerHTML =
+        `<a href="${j.url}" target="_blank" rel="noopener"><button class="btn btn-ghost">View on eBay ↗</button></a>`;
+      go('success', { replace: true });
+    }, 700);
+  } catch (e) {
+    pubStep(2, 'fail', e.message);
+    document.getElementById('pubCancel').style.display = '';
+  }
+}
+
+async function publishDepop(l) {
+  const st = await fetch(API + '/api/depop/status').then(r => r.json()).catch(() => ({ configured: false }));
+  if (!st.configured) return showSheet('depopGate');
+  go('publishing');
+  pubSteps([{ t: 'Sending to Depop', m: '' }]);
+  try {
+    const r = await fetch(API + '/api/depop/publish', {
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-device-id': DEVICE_ID },
+      body: JSON.stringify({ item: current, listing: l, imageUrls: current.hostedImageUrls || [] })
+    });
+    const j = await r.json();
+    if (!r.ok) { pubStep(0, 'fail', j.error); return; }
+    pubStep(0, 'done', 'Published');
+    saveItem('listed', { depop: 'https://depop.com' });
+    setTimeout(() => {
+      document.getElementById('successMsg').textContent = `${l.title} is live on Depop.`;
+      document.getElementById('successLinks').innerHTML = '';
+      go('success', { replace: true });
+    }, 700);
+  } catch (e) { pubStep(0, 'fail', e.message); }
+}
+
+async function publishAssisted(platform, l) {
+  const txt = `${l.title}\n\n${l.description}\n\n${l.flawsDisclosure || ''}`.trim();
+  try { await navigator.clipboard.writeText(txt); } catch {}
+  saveItem('draft', {});
+
+  const links = {
+    poshmark: { app: 'poshmark://create-listing', web: 'https://poshmark.com/create-listing' },
+    depop:    { app: 'depop://', web: 'https://www.depop.com/products/create/' },
+    mercari:  { app: 'mercari://', web: 'https://www.mercari.com/sell/' }
+  }[platform];
+
+  showSheet('handoff', { platform, links, price: l.suggestedPrice });
+}
+
+/* ═════════════ SHEETS ═════════════ */
+function showSheet(kind, data = {}) {
+  const b = document.getElementById('sheetBody');
+  if (kind === 'handoff') {
+    const p = PLATFORMS[data.platform];
+    b.innerHTML = `
+      <h3>Your ${p.name} listing is ready</h3>
+      <p>Everything is copied to your clipboard. ${p.name} has no public API for creating listings, so this last step is manual — but it's about twenty seconds.</p>
+      <div class="card tight" style="margin-bottom:14px">
+        <div class="list-link"><span>Price</span><span class="lv">$${data.price}</span></div>
+        <div class="list-link"><span>Photos</span><span class="lv">${photos.length} ready in your library</span></div>
+      </div>
+      <a href="${data.links.web}" target="_blank" rel="noopener"><button class="btn btn-grad">Open ${p.name} ↗</button></a>
+      <button class="btn btn-ghost" style="margin-top:9px" onclick="closeSheet();go('home')">Done</button>`;
+  } else if (kind === 'ebaySetup') {
+    b.innerHTML = `
+      <h3>eBay isn't configured yet</h3>
+      <p>Auto-publishing needs an eBay developer key set on your server. It's free and takes about ten minutes.</p>
+      <div class="card tight" style="margin-bottom:14px;font-size:13.5px;line-height:1.7;color:var(--mut)">
+        1. Sign up at developer.ebay.com<br>
+        2. Create a keyset and an RuName<br>
+        3. Paste both into <code style="color:#fff">server/.env</code><br>
+        4. Restart the server
+      </div>
+      <p style="font-size:12.5px">Full walkthrough is in the README under <b>§eBay setup</b>.</p>
+      <button class="btn btn-ghost" onclick="closeSheet()">Got it</button>`;
+  } else if (kind === 'depopGate') {
+    b.innerHTML = `
+      <h3>Depop's API is invite-only</h3>
+      <p>Depop runs a Selling API, but it isn't open to the public — you have to be approved as a partner. The integration is already built into your server; the moment you're approved and add your key, this button starts publishing for real.</p>
+      <div class="card tight" style="margin-bottom:14px;font-size:13.5px;line-height:1.6;color:var(--mut)">
+        Email <b style="color:#fff">partnerapi@depop.com</b> to request access. Mention you're building a listing tool and roughly how many listings a month you expect.
+      </div>
+      <button class="btn btn-grad" onclick="closeSheet();publishAssisted('depop',listings.depop)">Copy &amp; list manually instead</button>
+      <button class="btn btn-ghost" style="margin-top:9px" onclick="closeSheet()">Close</button>`;
+  } else if (kind === 'privacy') {
+    b.innerHTML = `
+      <h3>Privacy</h3>
+      <p>Your photos are sent to this app's server, forwarded once to Anthropic for analysis, and not stored on either. Your scan history lives only on this device. No account, no tracking, no ad SDKs.</p>
+      <button class="btn btn-ghost" onclick="closeSheet()">Close</button>`;
+  } else if (kind === 'legal') {
+    b.innerHTML = `
+      <h3>How each marketplace works</h3>
+      <p style="margin-bottom:10px"><b style="color:#fff">eBay</b> — public Sell API. Fully automated with your permission via OAuth.</p>
+      <p style="margin-bottom:10px"><b style="color:#fff">Depop</b> — private partner API. Automated once approved.</p>
+      <p style="margin-bottom:10px"><b style="color:#fff">Poshmark &amp; Mercari</b> — no public write API. Resell.AI prepares the listing and hands off. We deliberately do not automate these by scraping: it violates their terms and risks your account.</p>
+      <button class="btn btn-ghost" onclick="closeSheet()">Close</button>`;
+  }
+  document.getElementById('sheet').classList.add('show');
+  document.getElementById('sheetBg').classList.add('show');
+}
+function closeSheet() {
+  document.getElementById('sheet').classList.remove('show');
+  document.getElementById('sheetBg').classList.remove('show');
+}
+
+async function connectEbay() {
+  try {
+    const r = await fetch(API + `/api/ebay/login?device=${DEVICE_ID}`);
+    const j = await r.json();
+    if (!r.ok) return showSheet('ebaySetup');
+    window.open(j.url, '_blank', 'noopener');
+    toast('Finish signing in, then come back');
+  } catch { showSheet('ebaySetup'); }
+}
+
+/* ═════════════ INVENTORY ═════════════ */
+function saveItem(status = 'draft', urls = {}) {
+  if (!current) return;
+  const existing = inventory.findIndex(i => i.id === current.id);
+  const rec = {
+    id: current.id,
+    name: current.productName, brand: current.brand,
+    photo: current.photos?.[0], price: priceFor(current),
+    score: overallOf(current), grade: current.conditionGrade,
+    status, urls, scannedAt: current.scannedAt, data: current
+  };
+  if (existing >= 0) inventory[existing] = rec; else inventory.unshift(rec);
+  inventory = inventory.slice(0, 200);
+  store('inventory', inventory);
+}
+function saveAndHome() {
+  if (Object.keys(listings).length) syncListingFromForm(activeListPlatform || selectedPlatforms[0]);
+  saveItem('draft');
+  toast('Saved to inventory');
+  setTimeout(() => tabTo('home'), 500);
+}
+
+function filterInv(f, btn) {
+  invFilter = f;
+  document.querySelectorAll('#invSeg button').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  renderInventory();
+}
+
+function renderInventory() {
+  const list = inventory.filter(i => invFilter === 'all' || i.status === invFilter);
+  const el = document.getElementById('invList');
+  if (!list.length) {
+    el.innerHTML = `<div class="empty"><div class="e">📦</div>
+      <div class="t">${invFilter === 'all' ? 'Nothing here yet' : 'No ' + invFilter + ' items'}</div>
+      <div class="s">Scan something and it'll show up here.</div>
+      <button class="btn btn-ghost btn-sm" style="margin:18px auto 0" onclick="startScan()">Scan an item</button></div>`;
+    return;
+  }
+  el.innerHTML = list.map(i => `
+    <div class="item-row" onclick="openItem('${i.id}')">
+      ${i.photo ? `<img src="${i.photo}" alt="">` : '<div class="item-thumb">📦</div>'}
+      <div class="item-meta">
+        <div class="n">${esc(i.name)}</div>
+        <div class="b">${esc(i.brand || '')} · ${esc(i.grade || '')}</div>
+      </div>
+      <div class="item-right">
+        <div class="p">${money(i.price)}</div>
+        <div class="s" style="color:${i.status === 'listed' ? 'var(--green)' : i.status === 'sold' ? 'var(--accent)' : 'var(--dim)'}">${i.status}</div>
+      </div>
+    </div>`).join('');
+}
+
+function openItem(id) {
+  viewingItem = inventory.find(i => i.id === id);
+  if (!viewingItem) return;
+  const d = viewingItem.data;
+  document.getElementById('itemBody').innerHTML = `
+    <div style="display:flex;gap:9px;overflow-x:auto;margin:0 -20px 18px;padding:0 20px;scrollbar-width:none">
+      ${(d.photos || []).map(p => `<img src="${p}" style="width:120px;height:120px;border-radius:16px;object-fit:cover;flex-shrink:0">`).join('')}
+    </div>
+    <h2 style="font-size:22px;font-weight:750;letter-spacing:-.04em;line-height:1.22">${esc(d.productName)}</h2>
+    <p style="font-size:14px;color:var(--mut);margin:5px 0 16px">${esc([d.brand, d.size && 'Size ' + d.size].filter(Boolean).join(' · '))}</p>
+
+    <div class="stats" style="margin-bottom:16px">
+      <div class="stat"><div class="sv">${money(viewingItem.price)}</div><div class="sl">Est. value</div></div>
+      <div class="stat"><div class="sv" style="color:${toneHex(viewingItem.score)}">${viewingItem.score}</div><div class="sl">Resell score</div></div>
+      <div class="stat"><div class="sv" style="font-size:17px">${esc(d.conditionGrade || '—')}</div><div class="sl">Condition</div></div>
+      <div class="stat"><div class="sv" style="font-size:17px;text-transform:capitalize">${esc(viewingItem.status)}</div><div class="sl">Status</div></div>
+    </div>
+
+    ${Object.keys(viewingItem.urls || {}).length ? `<h2 class="sec">Live listings</h2>
+      ${Object.entries(viewingItem.urls).map(([k, u]) =>
+        `<a href="${u}" target="_blank" rel="noopener"><div class="item-row">
+          <div class="pic" style="width:40px;height:40px;border-radius:11px;background:${PLATFORMS[k].color};display:grid;place-items:center;font-weight:800">${PLATFORMS[k].letter}</div>
+          <div class="item-meta"><div class="n">${PLATFORMS[k].name}</div><div class="b">View listing ↗</div></div>
+        </div></a>`).join('')}` : ''}
+
+    <h2 class="sec">Verdict</h2>
+    <div class="card"><p style="font-size:14px;line-height:1.55;color:var(--mut)">${esc(d.verdict || '')}</p></div>
+
+    <div style="margin-top:20px">
+      <button class="btn btn-grad" onclick="relist('${id}')">Create Listings</button>
+      <button class="btn btn-ghost" style="margin-top:9px" onclick="markSold('${id}')">Mark as Sold</button>
+    </div>`;
+  go('item');
+}
+
+function relist(id) {
+  const it = inventory.find(i => i.id === id); if (!it) return;
+  current = it.data; photos = it.data.photos || []; listings = {};
+  go('platforms');
+}
+function markSold(id) {
+  const it = inventory.find(i => i.id === id); if (!it) return;
+  it.status = it.status === 'sold' ? 'listed' : 'sold';
+  store('inventory', inventory);
+  toast(it.status === 'sold' ? 'Marked as sold' : 'Marked as listed');
+  openItem(id);
+}
+function deleteItem() {
+  if (!viewingItem) return;
+  inventory = inventory.filter(i => i.id !== viewingItem.id);
+  store('inventory', inventory);
+  toast('Item deleted');
+  back();
+}
+
+/* ═════════════ HOME ═════════════ */
+function renderHome() {
+  const total = inventory.reduce((a, i) => a + (i.price || 0), 0);
+  const listed = inventory.filter(i => i.status === 'listed').length;
+  const best = inventory.reduce((a, i) => (i.price || 0) > (a?.price || 0) ? i : a, null);
+
+  document.getElementById('stScans').textContent = inventory.length;
+  document.getElementById('stValue').textContent = money(total);
+  document.getElementById('stListed').textContent = listed;
+  document.getElementById('stBest').textContent = best ? money(best.price) : '—';
+
+  const h = new Date().getHours();
+  document.getElementById('homeGreet').textContent =
+    h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+
+  const recent = inventory.slice(0, 3);
+  document.getElementById('homeRecent').innerHTML = recent.length
+    ? recent.map(i => `<div class="item-row" onclick="openItem('${i.id}')">
+        ${i.photo ? `<img src="${i.photo}" alt="">` : '<div class="item-thumb">📦</div>'}
+        <div class="item-meta"><div class="n">${esc(i.name)}</div><div class="b">${esc(i.brand || '')}</div></div>
+        <div class="item-right"><div class="p">${money(i.price)}</div>
+          <div class="s" style="color:${toneHex(i.score)}">${i.score}/100</div></div></div>`).join('')
+    : `<div class="empty" style="padding:26px 20px"><div class="e">👋</div>
+        <div class="t">No scans yet</div><div class="s">Your first item is one photo away.</div></div>`;
+
+  document.getElementById('trendChips').innerHTML = TRENDS.map(t => `<span class="chip">${t}</span>`).join('');
+}
+
+/* ═════════════ PROFILE / SETTINGS ═════════════ */
+function renderProfile() {
+  const total = inventory.reduce((a, i) => a + (i.price || 0), 0);
+  const avg = inventory.length ? Math.round(inventory.reduce((a, i) => a + (i.score || 0), 0) / inventory.length) : 0;
+  document.getElementById('pfScans').textContent = inventory.length;
+  document.getElementById('pfValue').textContent = money(total);
+  document.getElementById('pfListed').textContent = inventory.filter(i => i.status !== 'draft').length;
+  document.getElementById('pfAvg').textContent = avg ? avg + '/100' : '—';
+  const joined = store('joined');
+  document.getElementById('profSince').textContent = joined
+    ? 'Flipping since ' + new Date(joined).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+    : 'Welcome';
+  renderAccounts('accountList');
+}
+
+async function renderAccounts(elId) {
+  const el = document.getElementById(elId); if (!el) return;
+  let eb = { configured: false, connected: false }, dp = { configured: false };
+  try {
+    [eb, dp] = await Promise.all([
+      fetch(API + '/api/ebay/status', { headers: { 'x-device-id': DEVICE_ID } }).then(r => r.json()),
+      fetch(API + '/api/depop/status').then(r => r.json())
+    ]);
+  } catch {}
+
+  el.innerHTML = `
+    <div class="plat" onclick="${eb.configured && !eb.connected ? 'connectEbay()' : 'showSheet(\'ebaySetup\')'}">
+      <div class="pic" style="background:#0064D2">e</div>
+      <div class="pinfo"><div class="pn">eBay</div>
+        <div class="pd">${eb.connected ? `<span class="badge auto">Connected · ${eb.env}</span>` : eb.configured ? 'Tap to connect your account' : 'Needs server setup'}</div></div>
+    </div>
+    <div class="plat" onclick="showSheet('depopGate')">
+      <div class="pic" style="background:#FF2300">D</div>
+      <div class="pinfo"><div class="pn">Depop</div>
+        <div class="pd">${dp.configured ? '<span class="badge auto">Connected</span>' : 'API access invite-only'}</div></div>
+    </div>
+    <div class="plat" onclick="showSheet('legal')">
+      <div class="pic" style="background:#731A3B">P</div>
+      <div class="pinfo"><div class="pn">Poshmark</div><div class="pd">Copy &amp; go — no public API</div></div>
+    </div>
+    <div class="plat" onclick="showSheet('legal')">
+      <div class="pic" style="background:#5B2D8F">M</div>
+      <div class="pinfo"><div class="pn">Mercari</div><div class="pd">Copy &amp; go — no public API</div></div>
+    </div>`;
+}
+
+function renderSettings() {
+  document.getElementById('setStrat').textContent =
+    ({ quick: 'Quick sale', market: 'Market', patient: 'Patient' })[strategy] + ' ›';
+  document.getElementById('setTone').textContent = tone[0].toUpperCase() + tone.slice(1) + ' ›';
+  renderAccounts('setAccounts');
+  fetch(API + '/api/health').then(r => r.json())
+    .then(j => document.getElementById('setModel').textContent = j.keyConfigured ? j.model : 'not configured')
+    .catch(() => document.getElementById('setModel').textContent = 'offline');
+}
+
+function clearAll() {
+  if (!confirm('Delete all scans and settings on this device? This cannot be undone.')) return;
+  inventory = []; store('inventory', []);
+  toast('All data cleared');
+  tabTo('home');
+}
+
+/* ═════════════ SHARE ═════════════ */
+function shareResult() {
+  if (!current) return;
+  const d = current;
+  const txt = `${d.productName} — ${money(priceFor(d))}\nCondition: ${d.conditionGrade}\nResell score: ${overallOf(d)}/100\n\nScanned with Resell.AI`;
+  if (navigator.share) navigator.share({ text: txt }).catch(() => {});
+  else { navigator.clipboard?.writeText(txt); toast('Copied to clipboard'); }
+}
+
+/* ═════════════ BOOT ═════════════ */
+document.getElementById('tabbar').innerHTML = `
+  <button class="tab on" data-tab="home" onclick="tabTo('home')"><span class="ti">🏠</span><span class="tl">Home</span></button>
+  <button class="tab tab-scan" onclick="startScan()"><span class="ti">📸</span><span class="tl" style="margin-top:2px">Scan</span></button>
+  <button class="tab" data-tab="inventory" onclick="tabTo('inventory')"><span class="ti">📦</span><span class="tl">Inventory</span></button>
+  <button class="tab" data-tab="profile" onclick="tabTo('profile')"><span class="ti">👤</span><span class="tl">Profile</span></button>`;
+
+document.getElementById('s-listing').addEventListener('transitionend', () => {}, { once: true });
+
+// hook: initialise the listing screen when navigated to
+const _go = go;
+go = function (id, opts) {
+  _go(id, opts);
+  if (id === 'listing') go_listing_init();
+};
+
+renderPhotoGrid();
+
+/* Tell the user the server is missing the moment the app loads, rather than
+   letting them shoot photos first and hit a wall at the Analyze button. */
+function showServerBanner() {
+  if (document.getElementById('srvBanner')) return;
+  const d = document.createElement('div');
+  d.id = 'srvBanner';
+  d.style.cssText = 'position:fixed;left:12px;right:12px;top:calc(var(--safe-top) + 12px);z-index:70;' +
+    'background:rgba(255,69,58,.14);border:1px solid rgba(255,69,58,.4);backdrop-filter:blur(20px);' +
+    'border-radius:16px;padding:14px 16px;font-size:13px;line-height:1.55;color:#FFB4AD';
+  d.innerHTML = '<b style="color:#fff;display:block;margin-bottom:5px">Server not running</b>' + serverHelp() +
+    '<button onclick="this.parentNode.remove()" style="position:absolute;top:9px;right:11px;color:#FFB4AD;font-size:15px">\u2715</button>';
+  document.body.appendChild(d);
+}
+
+if (OFFLINE_FILE) showServerBanner();
+else fetch(API + '/api/health').then(r => { if (!r.ok) throw 0; }).catch(showServerBanner);
+
+if (store('onboarded')) tabTo('home');
+else { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById('s-onboard').classList.add('active'); }
+
+// hardware / browser back
+history.pushState({ r: 1 }, '');
+window.addEventListener('popstate', () => { history.pushState({ r: 1 }, ''); back(); });
+</script>
+</body>
+</html>
